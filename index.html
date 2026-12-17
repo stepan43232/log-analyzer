@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Анализатор серверных логов</title>
+  <style>
+    :root { color-scheme: light; --bg: #fff; --fg: #1c2330; --line: #d5d9e0; --warn: #fff0bd; --error: #ffdcdc; }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --bg: #15181e; --fg: #e6e8ec; --line: #353b46; --warn: #4a3f12; --error: #512428; }
+    }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); max-width: 1100px; margin: 0 auto; padding: 16px; }
+    textarea { width: 100%; box-sizing: border-box; font-family: monospace; }
+    button, select, input { font: inherit; padding: 6px 10px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+    #stats { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stat { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
+    .stat b { display: block; white-space: pre-line; }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+    tr.warn { background: var(--warn); }
+    tr.error { background: var(--error); }
+    #masked { white-space: pre-wrap; overflow-wrap: anywhere; font-family: monospace; border: 1px solid var(--line); padding: 12px; min-height: 40px; }
+  </style>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <h1>Анализатор серверных логов</h1>
+  <p>Выполнил: Матвеев Степан Денисович, группа 04-24, ИСИП</p>
+  <textarea id="rawLogs" rows="12" placeholder="Вставьте логи сюда"></textarea>
+  <div class="bar">
+    <button type="button" id="btnSample">Вставить тестовые логи</button>
+    <button type="button" id="btnParse">Разобрать логи</button>
+    <button type="button" id="btnMask">Обезличить логи</button>
+  </div>
+
+  <h2>Сводная статистика</h2>
+  <div id="stats">Разберите логи, чтобы увидеть статистику.</div>
+
+  <h2>Записи</h2>
+  <div class="bar">
+    <label>Уровень
+      <select id="levelFilter">
+        <option value="all">Все</option>
+        <option>INFO</option>
+        <option>WARN</option>
+        <option>ERROR</option>
+      </select>
+    </label>
+    <label>Статус
+      <select id="statusFilter">
+        <option value="all">Все</option>
+        <option value="2">2xx</option>
+        <option value="4">4xx</option>
+        <option value="5">5xx</option>
+      </select>
+    </label>
+    <input type="search" id="search" placeholder="IP, путь или сообщение">
+    <span id="shown"></span>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>Время</th><th>Уровень</th><th>IP</th><th>Метод</th><th>Путь</th><th>Статус</th><th>ms</th><th>Сообщение</th></tr>
+      </thead>
+      <tbody id="logBody"></tbody>
+    </table>
+  </div>
+
+  <h2>Обезличенные логи</h2>
+  <div id="masked"></div>
+  <div class="bar">
+    <button type="button" id="btnCopy">Копировать результат</button>
+    <span id="copyStatus" role="status"></span>
+  </div>
+</body>
+</html>
